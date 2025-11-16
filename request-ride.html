@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Request Ride — Passenger</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div id="nav"></div>
+
+  <main class="container">
+    <div class="form-box">
+      <h2>Request a Ride</h2>
+
+      <form id="requestForm">
+        <label>Pickup</label>
+        <select id="pickup"></select>
+
+        <label>Drop</label>
+        <select id="drop"></select>
+
+        <label>Date</label>
+        <input id="date" type="date" required />
+
+        <label>Seats Required</label>
+        <input id="seats" type="number" min="1" value="1" required />
+
+        <button class="btn" type="submit">Send Request</button>
+      </form>
+    </div>
+  </main>
+
+  <footer class="footer">© 2025 Carpool Requests Demo</footer>
+
+  <script src="js/app.js"></script>
+  <script>
+    App.init();
+    App.renderNav("nav");
+
+    // must be passenger
+    const user = App.getCurrentUser();
+    if (!user || user.role !== "passenger") {
+      alert("Please login as a passenger to request a ride.");
+      window.location.href = "login.html";
+    }
+
+    // fill location dropdowns
+    const locs = App.getLocations();
+    const pickupEl = document.getElementById("pickup");
+    const dropEl = document.getElementById("drop");
+    locs.forEach(l => {
+      const o1 = document.createElement("option"); o1.value = l; o1.textContent = l; pickupEl.appendChild(o1);
+      const o2 = document.createElement("option"); o2.value = l; o2.textContent = l; dropEl.appendChild(o2);
+    });
+
+    document.getElementById("requestForm").addEventListener("submit", function(e){
+      e.preventDefault();
+      const req = {
+        passengerId: user.id,
+        passengerName: user.name,
+        pickup: pickupEl.value,
+        drop: dropEl.value,
+        date: document.getElementById("date").value,
+        seats: Number(document.getElementById("seats").value),
+        status: "pending", // pending | accepted | rejected
+        driverId: null,
+        driverName: null,
+        createdAt: new Date().toISOString()
+      };
+
+      if (req.pickup === req.drop) {
+        alert("Pickup and drop cannot be the same.");
+        return;
+      }
+
+      const res = App.createRequest(req);
+      if (res.success) {
+        alert("Request sent. Drivers will see it and can accept.");
+        window.location.href = "passenger-dashboard.html";
+      } else {
+        alert("Error: " + res.message);
+      }
+    });
+  </script>
+</body>
+</html>

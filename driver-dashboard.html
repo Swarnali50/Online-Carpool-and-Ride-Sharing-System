@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Driver Requests — Driver</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div id="nav"></div>
+
+  <main class="container">
+    <h2>Incoming Ride Requests</h2>
+    <div id="requestsList"></div>
+  </main>
+
+  <footer class="footer">© 2025 Carpool Requests Demo</footer>
+
+  <script src="js/app.js"></script>
+  <script>
+    App.init();
+    App.renderNav("nav");
+
+    const user = App.getCurrentUser();
+    if (!user || user.role !== "driver") {
+      alert("Please login as a driver to view requests.");
+      window.location.href = "login.html";
+    }
+
+    const listEl = document.getElementById("requestsList");
+
+    function render() {
+      const reqs = App.getAllRequests(); // drivers see all pending requests
+      listEl.innerHTML = "";
+      if (!reqs.length) return listEl.innerHTML = "<p>No requests available right now.</p>";
+
+      reqs.forEach(r => {
+        const card = document.createElement("div");
+        card.className = "request-card";
+        card.innerHTML = `
+          <h3>${r.pickup} → ${r.drop}</h3>
+          <p>Date: ${r.date} | Seats: ${r.seats}</p>
+          <p>Passenger: ${r.passengerName}</p>
+          <p>Status: <strong>${r.status.toUpperCase()}</strong></p>
+          <div class="card-actions">
+            ${r.status === 'pending' ? `<button class="btn acceptBtn" data-id="${r.id}">Accept</button>
+            <button class="btn outline rejectBtn" data-id="${r.id}">Reject</button>` : ''}
+            ${r.status === 'accepted' ? `<small>Accepted by: ${r.driverName}</small>` : ''}
+            ${r.status === 'rejected' ? `<small class="muted">You rejected this request.</small>` : ''}
+          </div>
+        `;
+        listEl.appendChild(card);
+      });
+
+      // attach handlers
+      document.querySelectorAll(".acceptBtn").forEach(b => b.addEventListener("click", function(){
+        const id = this.dataset.id;
+        const res = App.respondToRequest(id, 'accept', user);
+        if (res.success) {
+          alert("You accepted the request.");
+          render();
+        } else alert(res.message);
+      }));
+
+      document.querySelectorAll(".rejectBtn").forEach(b => b.addEventListener("click", function(){
+        const id = this.dataset.id;
+        const res = App.respondToRequest(id, 'reject', user);
+        if (res.success) {
+          alert("You rejected the request.");
+          render();
+        } else alert(res.message);
+      }));
+    }
+
+    render();
+  </script>
+</body>
+</html>

@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Login — Carpool Requests</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div id="nav"></div>
+
+  <main class="container">
+    <div class="form-box">
+      <h2>Login</h2>
+
+      <form id="loginForm">
+        <label>Email or Phone</label>
+        <input id="loginId" required />
+
+        <label>Password</label>
+        <input id="loginPassword" type="password" required />
+
+        <button class="btn" type="submit">Login</button>
+      </form>
+    </div>
+  </main>
+
+  <footer class="footer">© 2025 Carpool Requests Demo</footer>
+
+  <script src="js/app.js"></script>
+  <script>
+    App.init();
+    App.renderNav("nav");
+
+    document.getElementById("loginForm").addEventListener("submit", function(e){
+      e.preventDefault();
+      const id = document.getElementById("loginId").value.trim();
+      const pw = document.getElementById("loginPassword").value;
+      const res = App.login(id, pw);
+      if (res.success) {
+        alert("Login successful.");
+        // redirect based on role
+        if (res.user.role === "driver") window.location.href = "driver-dashboard.html";
+        else window.location.href = "passenger-dashboard.html";
+      } else {
+        alert("Login failed: " + res.message);
+      }
+    });
+  </script>
+</body>
+</html>
